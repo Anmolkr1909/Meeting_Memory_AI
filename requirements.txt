@@ -1,6 +1,5 @@
-
-streamlit
+﻿streamlit
 google-genai
 faster-whisper
 sentence-transformers
-av>=14.0.0
+av==18.1.0
