@@ -6,31 +6,48 @@ import time
 
 
 
+
 def generate_with_retry(client, prompt):
 
-    for attempt in range(3):
-        try:
-            return client.models.generate_content(
-                model="gemini-3.8-flash",
-                contents=prompt
-            )
+    models = [
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite"
+    ]
 
-        except Exception as error:
+    for model in models:
 
-            status_code = getattr(error, "status_code", None)
+        for attempt in range(2):
 
-            if status_code is None:
-                status_code = getattr(error, "code", None)
+            try:
+                print(f"Trying model: {model}")
 
-            if status_code not in (500, 502, 503, 504):
-                raise
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt
+                )
 
-            if attempt == 2:
-                raise
+                return response
 
-            wait_time = 2 ** (attempt + 1)
+            except Exception as error:
 
-            time.sleep(wait_time)
+                status_code = getattr(error, "status_code", None)
+
+                if status_code is None:
+                    status_code = getattr(error, "code", None)
+
+                if status_code not in (408, 429, 500, 502, 503, 504):
+                    raise
+
+                if attempt == 0:
+                    time.sleep(3)
+
+                else:
+                    print(f"{model} unavailable. Trying next model.")
+
+    raise Exception(
+        "Both Gemini models are currently unavailable. Please try again later."
+    )
+
 
 
 
