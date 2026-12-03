@@ -1,0 +1,22 @@
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+.venv-whisper/
+
+# API keys and secrets
+.streamlit/secrets.toml
+.env
+
+# Local database
+data/*.db
+
+# Backup file
+app/main_backup.py
+
+
+main_backup.py
+modules/audio_transcriber_gemini_backup.py
